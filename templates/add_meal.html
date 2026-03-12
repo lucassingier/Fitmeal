@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Créer un repas</h2>
+<form class="form" method="post">
+  <div class="form-row">
+    <label for="title">Titre</label>
+    <input id="title" name="title" type="text" placeholder="Ex: Poulet quinoa & légumes" required>
+  </div>
+
+  <div class="form-row">
+    <label for="diet">Régime</label>
+    <select id="diet" name="diet" required>
+      {% for d in diets %}
+        <option value="{{ d }}">{{ d.replace('_',' ').title() }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="form-row">
+    <label for="notes">Notes</label>
+    <textarea id="notes" name="notes" rows="2" placeholder="Ex: Prévoir marinade, épices..."></textarea>
+  </div>
+
+  <h3>Ingrédients</h3>
+  <div id="ingredients">
+    <!-- Lignes dynamiques JS -->
+  </div>
+  <div class="row-actions">
+    <button class="btn ghost" type="button" onclick="addIngredientRow()">+ Ajouter un ingrédient</button>
+  </div>
+
+  <h3>Planification</h3>
+  <div class="grid-2">
+    <div class="form-row">
+      <label for="plan_date">Date</label>
+      <input id="plan_date" name="plan_date" type="date" value="{{ default_date or '' }}">
+    </div>
+    <div class="form-row">
+      <label>Créneau</label>
+      <div class="radio-group">
+        <label><input type="radio" name="slot" value="midi" {{ 'checked' if default_slot == 'midi' else '' }}> Midi</label>
+        <label><input type="radio" name="slot" value="soir" {{ 'checked' if default_slot == 'soir' else '' }}> Soir</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-actions">
+    <button class="btn primary" type="submit">Enregistrer</button>
+    <a class="btn ghost" href="{{ url_for('index') }}">Annuler</a>
+  </div>
+</form>
+
+<script>
+  // Pré-remplir une 1ère ligne
+  document.addEventListener('DOMContentLoaded', () => { addIngredientRow(); });
+</script>
+{% endblock %}

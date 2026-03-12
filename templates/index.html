@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="week-nav">
+  <a class="btn ghost" href="{{ url_for('index', week_start=prev_week, diet=current_diet) }}">← Semaine précédente</a>
+  <div class="week-title">Semaine du {{ days[0].strftime('%d/%m/%Y') }} au {{ days[-1].strftime('%d/%m/%Y') }}</div>
+  <a class="btn ghost" href="{{ url_for('index', week_start=next_week, diet=current_diet) }}">Semaine suivante →</a>
+</div>
+
+<div class="calendar">
+  <div class="cal-header empty"></div>
+  {% for d in days %}
+    <div class="cal-header">
+      <div class="day-name">{{ ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'][loop.index0] }}</div>
+      <div class="day-date">{{ d.strftime('%d/%m') }}</div>
+    </div>
+  {% endfor %}
+
+  <div class="cal-row-label">Midi</div>
+  {% for d in days %}
+    {% set cell = grid.get((d, 'midi'), []) %}
+    <div class="cal-cell">
+      {% if cell %}
+        {% for p in cell %}
+          <div class="meal-card {{ 'expired' if expired_map.get(p.id) else '' }}">
+            <div class="meal-title">{{ p.meal.title }}</div>
+            <div class="chips">
+              <span class="chip diet">{{ p.meal.diet.replace('_',' ') }}</span>
+              {% if consume_by_map.get(p.id) %}
+                {% set dby = consume_by_map.get(p.id) %}
+                {% set state = due_state_map.get(p.id, 'ok') %}
+                <span class="chip due {{ 'soon' if state == 'soon' else ('overdue' if state == 'overdue' else '') }}">
+                  À consommer avant {{ dby.strftime('%d/%m') }}
+                </span>
+              {% endif %}
+              {% if expired_map.get(p.id) %}
+                <span class="chip warn">Conservation dépassée</span>
+              {% endif %}
+            </div>
+            <details>
+              <summary>Ingrédients</summary>
+              <ul class="ing-list">
+                {% for ing in p.meal.ingredients %}
+                  <li>
+                    <span class="tag cat-{{ ing.category }}">{{ ing.category }}</span>
+                    <span>{{ ing.name }}</span>
+                    {% if ing.expires_on %}
+                      <span class="exp">DLUO: {{ ing.expires_on.strftime('%d/%m/%Y') }}</span>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            </details>
+            <form method="post" action="{{ url_for('delete_plan', plan_id=p.id) }}" onsubmit="return confirm('Supprimer ce plan ?')">
+              <button class="btn danger small" type="submit">Supprimer</button>
+            </form>
+          </div>
+        {% endfor %}
+      {% else %}
+        <a class="btn add small" href="{{ url_for('add_meal', date=d.isoformat(), slot='midi') }}">+ Ajouter</a>
+      {% endif %}
+    </div>
+  {% endfor %}
+
+  <div class="cal-row-label">Soir</div>
+  {% for d in days %}
+    {% set cell = grid.get((d, 'soir'), []) %}
+    <div class="cal-cell">
+      {% if cell %}
+        {% for p in cell %}
+          <div class="meal-card {{ 'expired' if expired_map.get(p.id) else '' }}">
+            <div class="meal-title">{{ p.meal.title }}</div>
+            <div class="chips">
+              <span class="chip diet">{{ p.meal.diet.replace('_',' ') }}</span>
+              {% if consume_by_map.get(p.id) %}
+                {% set dby = consume_by_map.get(p.id) %}
+                {% set state = due_state_map.get(p.id, 'ok') %}
+                <span class="chip due {{ 'soon' if state == 'soon' else ('overdue' if state == 'overdue' else '') }}">
+                  À consommer avant {{ dby.strftime('%d/%m') }}
+                </span>
+              {% endif %}
+              {% if expired_map.get(p.id) %}
+                <span class="chip warn">Conservation dépassée</span>
+              {% endif %}
+            </div>
+            <details>
+              <summary>Ingrédients</summary>
+              <ul class="ing-list">
+                {% for ing in p.meal.ingredients %}
+                  <li>
+                    <span class="tag cat-{{ ing.category }}">{{ ing.category }}</span>
+                    <span>{{ ing.name }}</span>
+                    {% if ing.expires_on %}
+                      <span class="exp">DLUO: {{ ing.expires_on.strftime('%d/%m/%Y') }}</span>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            </details>
+            <form method="post" action="{{ url_for('delete_plan', plan_id=p.id) }}" onsubmit="return confirm('Supprimer ce plan ?')">
+              <button class="btn danger small" type="submit">Supprimer</button>
+            </form>
+          </div>
+        {% endfor %}
+      {% else %}
+        <a class="btn add small" href="{{ url_for('add_meal', date=d.isoformat(), slot='soir') }}">+ Ajouter</a>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
